@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Play, StopCircle } from 'lucide-react';
+import ControlRefsContext from '@/context/ControlRefsContext';
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, LineChart, Line } from 'recharts';
 
@@ -25,11 +26,13 @@ const fadeVariant = {
 };
 
 export default function SwarmControlsSidebar() {
-	const [swarming, setSwarming] = useState(false);
-	const [maxUsers, setMaxUsers] = useState(100);
-	const [hatchRate, setHatchRate] = useState(10);
-	const [metrics, setMetrics] = useState<SwarmMetrics | null>(null);
-	const [metricsHistory, setMetricsHistory] = useState<MetricsSnapshot[]>([]);
+        const refs = useContext(ControlRefsContext);
+
+        const [swarming, setSwarming] = useState(false);
+        const [maxUsers, setMaxUsers] = useState(100);
+        const [hatchRate, setHatchRate] = useState(10);
+        const [metrics, setMetrics] = useState<SwarmMetrics | null>(null);
+        const [metricsHistory, setMetricsHistory] = useState<MetricsSnapshot[]>([]);
 
 	// Fetch live metrics every 2s while swarming
 	useEffect(() => {
@@ -64,25 +67,30 @@ export default function SwarmControlsSidebar() {
 		}
 	};
 
-	const toggleSwarm = async () => {
-		try {
-			if (!swarming) {
-				await fetch(`${LOCUST_MASTER}/swarm`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-					body: new URLSearchParams({
-						user_count: String(maxUsers),
-						spawn_rate: String(hatchRate),
-					}),
-				});
-			} else {
-				await fetch(`${LOCUST_MASTER}/stop`, { method: 'GET' });
-			}
-			setSwarming(!swarming);
-		} catch (err) {
-			console.error(err);
-		}
-	};
+        const startSwarm = async () => {
+                try {
+                        await fetch(`${LOCUST_MASTER}/swarm`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                                body: new URLSearchParams({
+                                        user_count: String(maxUsers),
+                                        spawn_rate: String(hatchRate),
+                                }),
+                        });
+                        setSwarming(true);
+                } catch (err) {
+                        console.error(err);
+                }
+        };
+
+        const stopSwarm = async () => {
+                try {
+                        await fetch(`${LOCUST_MASTER}/stop`, { method: 'GET' });
+                        setSwarming(false);
+                } catch (err) {
+                        console.error(err);
+                }
+        };
 
 	return (
 		<aside className="h-full w-80 shrink-0 border-r bg-card/40 p-6 space-y-6 flex flex-col">
@@ -111,15 +119,29 @@ export default function SwarmControlsSidebar() {
 						placeholder="Hatch rate/s"
 					/>
 				</div>
-				<Button
-					onClick={toggleSwarm}
-					variant={swarming ? 'destructive' : 'secondary'}
-					className="w-full flex items-center gap-2"
-					size="sm"
-				>
-					{swarming ? <StopCircle className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-					{swarming ? 'Stop Swarm' : 'Start Swarm'}
-				</Button>
+                                {!swarming ? (
+                                        <Button
+                                                ref={refs ? refs.swarmStart : undefined}
+                                                onClick={startSwarm}
+                                                variant="secondary"
+                                                className="w-full flex items-center gap-2"
+                                                size="sm"
+                                        >
+                                                <Play className="h-4 w-4" />
+                                                Start Swarm
+                                        </Button>
+                                ) : (
+                                        <Button
+                                                ref={refs ? refs.swarmStop : undefined}
+                                                onClick={stopSwarm}
+                                                variant="destructive"
+                                                className="w-full flex items-center gap-2"
+                                                size="sm"
+                                        >
+                                                <StopCircle className="h-4 w-4" />
+                                                Stop Swarm
+                                        </Button>
+                                )}
 			</motion.div>
 
 			{/* Live metrics */}
