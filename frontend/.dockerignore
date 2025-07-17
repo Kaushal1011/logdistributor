@@ -1,0 +1,14 @@
+# .dockerignore
+**/node_modules
+**/.pnpm
+npm-debug.log
+.pnpm-store
+.DS_Store
+
+.venv
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+db.sqlite3

@@ -1,0 +1,151 @@
+services:
+  analyser8001:
+    build:
+      context: ./analyser
+    image: analyser:latest
+    command: >
+      sh -c "uvicorn app:app --host 0.0.0.0 --port 8001"
+    environment:
+      - APP_PORT=8001
+    networks: [ monitoring ]
+    expose: [ "8001" ]
+    ports:
+      - "8001:8001"            
+  analyser8002:
+    build:
+      context: ./analyser
+    image: analyser:latest
+    command: >
+      sh -c "uvicorn app:app --host 0.0.0.0 --port 8002"
+    environment:
+      - APP_PORT=8002
+    networks: [ monitoring ]
+    expose: [ "8002" ]
+    ports:
+      - "8002:8002"           
+
+  analyser8003:
+    build:
+      context: ./analyser
+    image: analyser:latest
+    command: >
+      sh -c "uvicorn app:app --host 0.0.0.0 --port 8003"
+    environment:
+      - APP_PORT=8003
+    networks: [ monitoring ]
+    expose: [ "8003" ]
+    ports:
+      - "8003:8003"
+
+  analyser8004:
+    build:
+      context: ./analyser
+    image: analyser:latest
+    command: >
+      sh -c "uvicorn app:app --host 0.0.0.0 --port 8004"
+    environment:
+      - APP_PORT=8004
+    networks: [ monitoring ]
+    expose: [ "8004" ] 
+    ports:
+      - "8004:8004"
+
+  analyser8005:
+    build:
+      context: ./analyser
+    image: analyser:latest
+    command: >
+      sh -c "uvicorn app:app --host 0.0.0.0 --port 8005"
+    environment:
+      - APP_PORT=8005
+    networks: [ monitoring ]
+    expose: [ "8005" ] 
+    ports:
+      - "8005:8005"
+
+  analyser8006:
+    build:
+      context: ./analyser
+    image: analyser:latest
+    command: >
+      sh -c "uvicorn app:app --host 0.0.0.0 --port 8006"
+    environment:
+      - APP_PORT=8006
+    networks: [ monitoring ]
+    expose: [ "8006" ]    
+    ports:
+      - "8006:8006"
+  
+  distributor:
+    build: ./distributor
+    volumes:
+      - ./distributor:/usr/src/app
+    environment:
+      - JAVA_OPTS=-Xms512m -Xmx1024m
+    # Run your app on a different port, not exposed to the host directly
+    networks: [ monitoring ]
+    ports:
+      - "8080:8080"
+
+
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   volumes:
+  #     - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+  #   ports: [ "9090:9090" ]
+  #   networks: [ monitoring ]
+
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   ports: ["3000:3000"]
+  #   networks: [monitoring]
+  #   depends_on: [prometheus]
+  #   # disable Docker logging driver
+  #   logging:
+  #     driver: "none"
+  #   # redirect all output into the bit-bucket
+  #   entrypoint: ["/bin/sh", "-c", "/run.sh > /dev/null 2>&1"]
+
+  locust-master:
+    image: locustio/locust:latest
+    command: ["-f", "/mnt/locust/locustfile.py",
+              "--master",
+              "--host", "http://distributor:8080"]
+    volumes: ["./locustfile.py:/mnt/locust/locustfile.py:ro"]
+    depends_on: [distributor]
+    ports: ["8089:8089"]
+    networks: [monitoring]
+
+  # controller:
+  #   build: ./controller
+  #   networks: [ monitoring ]
+  #   depends_on: [distributor]
+  #   ports: ["9000:9000"]
+  #   environment:
+  #     - DISTRIBUTOR_URL=http://distributor:8080/distributor/analyser
+  #     - ANALYSER_PORTS=8001,8002,8003,8004,8005,8006
+
+  locust-worker:
+    image: locustio/locust:latest
+    command: ["-f", "/mnt/locust/locustfile.py",
+              "--worker",
+              "--master-host", "locust-master"]
+    volumes: ["./locustfile.py:/mnt/locust/locustfile.py:ro"]
+    depends_on: [locust-master, distributor]
+    networks: [monitoring]
+    deploy:
+      replicas: 4
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/fe
+      - /fe/node_modules
+    ports:
+      - "5173:5173"
+
+networks:
+  monitoring:

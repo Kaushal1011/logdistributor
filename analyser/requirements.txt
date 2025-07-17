@@ -1,0 +1,5 @@
+fastapi       # or latest stable
+uvicorn[standard]
+prometheus-client
+pydantic
+prometheus-fastapi-instrumentator

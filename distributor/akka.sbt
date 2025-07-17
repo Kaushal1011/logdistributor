@@ -1,0 +1,2 @@
+resolvers in ThisBuild += "akka-secure-mvn" at "https://repo.akka.io/2cDLrqztJ9D5mAFc05aui56xqyiSNw5FvFIPmal-eatC7UbI/secure"
+resolvers in ThisBuild += Resolver.url("akka-secure-ivy", url("https://repo.akka.io/2cDLrqztJ9D5mAFc05aui56xqyiSNw5FvFIPmal-eatC7UbI/secure"))(Resolver.ivyStylePatterns)

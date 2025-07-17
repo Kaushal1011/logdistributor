@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 300ms
+
+scrape_configs:
+  - job_name: 'fastapi-analyser'
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          [
+            'analyser8001:8001',
+            'analyser8002:8002',
+            'analyser8003:8003',
+            'analyser8004:8004',
+            'analyser8005:8005',
+            'analyser8006:8006',
+          ]
