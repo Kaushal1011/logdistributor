@@ -109,11 +109,11 @@ export default function ManageAnalysersPage() {
 
 	// ─────────────── UI ───────────────
 	return (
-		<motion.div
-			className="flex flex-col gap-6 p-6"
-			initial={{ opacity: 0, y: 8 }}
-			animate={{ opacity: 1, y: 0, transition: { duration: 0.25 } }}
-		>
+                <motion.div
+                        className="flex flex-col gap-6 p-6"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0, transition: { duration: 0.15 } }}
+                >
 			{/* Register form */}
 			<Card className="max-w-2xl mx-auto w-full p-6 space-y-4">
 				<CardHeader>

@@ -12,8 +12,8 @@ import { motion } from 'framer-motion';
 const ANALYSER_PORTS = [8001, 8002, 8003, 8004, 8005, 8006];
 
 const fadeVariant = {
-	hidden: { opacity: 0, y: 8 },
-	show: { opacity: 1, y: 0, transition: { duration: 0.25 } },
+        hidden: { opacity: 0, y: 8 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.15 } },
 };
 
 export default function AnalyzerControlsSidebar() {

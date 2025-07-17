@@ -20,8 +20,8 @@ interface SwarmMetrics {
 type MetricsSnapshot = SwarmMetrics & { ts: number };
 
 const fadeVariant = {
-	hidden: { opacity: 0, y: 8 },
-	show: { opacity: 1, y: 0, transition: { duration: 0.25 } },
+        hidden: { opacity: 0, y: 8 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.15 } },
 };
 
 export default function SwarmControlsSidebar() {
