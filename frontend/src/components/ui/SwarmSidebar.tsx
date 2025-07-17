@@ -93,7 +93,7 @@ export default function SwarmControlsSidebar() {
         };
 
 	return (
-		<aside className="h-full w-80 shrink-0 border-r bg-card/40 p-6 space-y-6 flex flex-col">
+                <aside className="h-full w-full shrink-0 border-b bg-card/40 p-6 space-y-6 flex flex-col">
 			{/* Swarm controls */}
 			<motion.div variants={fadeVariant} initial="hidden" animate="show">
 				<h3 className="font-semibold text-sm mb-2">Locust Swarm</h3>

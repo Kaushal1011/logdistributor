@@ -18,12 +18,11 @@ export default function App() {
                 <Router>
                         <ControlRefsProvider>
                                 <div className="flex h-screen bg-background text-foreground">
-                                        {/* ───────── unified sidebar column ───────── */}
-                                        <aside className="flex flex-col shrink-0 w-80 border-r bg-card/40 overflow-y-auto">
+                                        {/* ───────── left controls column ───────── */}
+                                        <aside className="flex flex-col shrink-0 w-96 border-r bg-card/40 overflow-y-auto">
                                                 <NavigationSidebar />
                                                 <AnalyzerControlsSidebar />
                                                 <SwarmControlsSidebar />
-                                                <TestSidebar />
                                         </aside>
 
                                         {/* ───────── routed pages ───────── */}
@@ -33,6 +32,11 @@ export default function App() {
                                                         <Route path="/add-analyser" element={<AddAnalyser />} />
                                                 </Routes>
                                         </main>
+
+                                        {/* ───────── right test column ───────── */}
+                                        <aside className="w-80 shrink-0 border-l bg-card/40 overflow-y-auto">
+                                                <TestSidebar />
+                                        </aside>
                                 </div>
                         </ControlRefsProvider>
                 </Router>
