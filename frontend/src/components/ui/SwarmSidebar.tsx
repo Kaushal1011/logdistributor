@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Play, StopCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { ResponsiveContainer, LineChart, Line } from 'recharts';
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
 
 const LOCUST_MASTER = 'http://localhost:8089';
 
@@ -149,21 +149,31 @@ export default function SwarmControlsSidebar() {
 						</div>
 					</div>
 
-					{metricsHistory.length > 2 && (
-						<div className="space-y-3 pt-2">
-							<h4 className="text-xs font-medium text-muted-foreground">Trend (≈ last {metricsHistory.length * 2}s)</h4>
-							{([['currentRps', 'RPS']] as const).map(([key, label]) => (
-								<div key={key} className="h-12 w-full">
-									<span className="text-[10px]">{label}</span>
-									<ResponsiveContainer width="100%" height="100%">
-										<LineChart data={metricsHistory} margin={{ top: 0, right: 4, left: 0, bottom: 0 }}>
-											<Line type="monotone" dataKey={key} strokeWidth={2} dot={false} isAnimationActive={false} />
-										</LineChart>
-									</ResponsiveContainer>
-								</div>
-							))}
-						</div>
-					)}
+                                        {metricsHistory.length > 2 && (
+                                                <div className="space-y-3 pt-2">
+                                                        <h4 className="text-xs font-medium text-muted-foreground">Trend (≈ last {metricsHistory.length * 2}s)</h4>
+                                                        {(
+                                                                [
+                                                                        ['currentRps', 'RPS'],
+                                                                        ['totalFailures', 'Fails/s'],
+                                                                        ['avgResponseTime', 'Avg ms'],
+                                                                        ['users', 'Users'],
+                                                                ] as const
+                                                        ).map(([key, label]) => (
+                                                                <div key={key} className="h-16 w-full">
+                                                                        <span className="text-[10px]">{label}</span>
+                                                                        <ResponsiveContainer width="100%" height="100%">
+                                                                                <LineChart data={metricsHistory} margin={{ top: 0, right: 4, left: 0, bottom: 0 }}>
+                                                                                        <XAxis dataKey="ts" hide />
+                                                                                        <YAxis width={28} tickFormatter={(v) => Number(v).toFixed(0)} />
+                                                                                        <Tooltip labelFormatter={(t) => new Date(Number(t)).toLocaleTimeString()} />
+                                                                                        <Line type="monotone" dataKey={key} strokeWidth={2} dot={false} isAnimationActive={false} stroke="#8884d8" />
+                                                                                </LineChart>
+                                                                        </ResponsiveContainer>
+                                                                </div>
+                                                        ))}
+                                                </div>
+                                        )}
 				</motion.div>
 			)}
 		</aside>
