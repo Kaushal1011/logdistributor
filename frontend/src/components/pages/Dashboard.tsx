@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 
 import { Card } from '@/components/ui/card';
 
@@ -29,7 +29,18 @@ export default function Dashboard() {
         const lastSnapshot = useRef<{ packets: Record<string, number>; messages: Record<string, number>; ts: number }>();
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const [pieData, setPieData] = useState<any[]>([]);
+        const [pieData, setPieData] = useState<any[]>([]);
+        const sortedPieData = useMemo(
+                () =>
+                        pieData
+                                .slice()
+                                .sort(
+                                        (a, b) =>
+                                                Number(a.name.split('-')[1]) -
+                                                Number(b.name.split('-')[1])
+                                ),
+                [pieData]
+        );
 	const COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff7f50', '#8dd1e1', '#a4de6c'];
 
         const fetchMetrics = useCallback(async () => {
@@ -74,7 +85,15 @@ export default function Dashboard() {
 
                         lastSnapshot.current = { packets, messages, ts };
 
-                        setPieData(Object.entries(messages).map(([name, value]) => ({ name, value })));
+                        setPieData(
+                                Object.entries(messages)
+                                        .sort(
+                                                ([a], [b]) =>
+                                                        Number(a.split('-')[1]) -
+                                                        Number(b.split('-')[1])
+                                        )
+                                        .map(([name, value]) => ({ name, value }))
+                        );
 		} catch (e) {
 			console.error(e);
 		}
@@ -93,7 +112,7 @@ export default function Dashboard() {
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.15 }}
                 >
-                        <div className="grid gap-6 md:grid-cols-2">
+                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                                 <Card className="p-4">
                                         <h2 className="font-semibold mb-2">Packets per Analyser (cumulative)</h2>
                                         <ResponsiveContainer width="100%" height={250}>
@@ -198,23 +217,23 @@ export default function Dashboard() {
                                         </ResponsiveContainer>
                                 </Card>
 
-                                <Card className="p-4 md:col-span-2">
+                                <Card className="p-4 md:col-span-2 lg:col-span-3">
                                         <h2 className="font-semibold mb-2">Messages Distribution</h2>
-                                        <ResponsiveContainer width="100%" height={250}>
+                                        <ResponsiveContainer width="100%" height={300}>
                                                 <PieChart>
                                                         <Pie
                                                                 dataKey="value"
-                                                                data={pieData}
-                                                                outerRadius={90}
+                                                                data={sortedPieData}
+                                                                outerRadius={100}
                                                                 label={(d) => d.name.replace('analyser-', '')}
                                                                 isAnimationActive={false}
                                                         >
-                                                                {pieData.map((entry, index) => (
+                                                                {sortedPieData.map((entry, index) => (
                                                                         <Cell key={`c-${index}`} fill={COLORS[index % COLORS.length]} />
                                                                 ))}
                                                         </Pie>
                                                         <Tooltip />
-                                                        <Legend />
+                                                        <Legend layout="vertical" align="right" verticalAlign="middle" />
                                                 </PieChart>
                                         </ResponsiveContainer>
                                 </Card>

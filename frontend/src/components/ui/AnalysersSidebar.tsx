@@ -62,7 +62,7 @@ export default function AnalyzerControlsSidebar() {
 	};
 
 	return (
-		<aside className="w-80 border-r bg-card/40 p-6 space-y-6">
+                <aside className="w-full border-b bg-card/40 p-6 space-y-6">
 			<h3 className="font-semibold text-sm">Analyser Controls</h3>
 			<div className="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
 				{ANALYSER_PORTS.map((p) => {

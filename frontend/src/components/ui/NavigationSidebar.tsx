@@ -4,8 +4,8 @@ import { NavLink } from 'react-router-dom';
 //  Shared Constants
 // ──────────────────────────────────────────────────────────────────────────────
 export default function NavigationSidebar() {
-	return (
-		<aside className="w-64 border-r bg-card/40 p-4 space-y-6">
+        return (
+                <aside className="w-full border-b bg-card/40 p-4 space-y-6">
 			<h2 className="text-lg font-semibold">Navigation</h2>
 			<nav className="flex flex-col gap-2">
 				{[
