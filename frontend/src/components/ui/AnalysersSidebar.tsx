@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
 
 import { Button } from '@/components/ui/button';
 
 import { LoaderCircle, Play, StopCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
+import ControlRefsContext from '@/context/ControlRefsContext';
 
 // ──────────────────────────────────────────────────────────────────────────────
 //  Shared Constants
@@ -17,8 +18,10 @@ const fadeVariant = {
 };
 
 export default function AnalyzerControlsSidebar() {
-	const [statuses, setStatuses] = useState<Record<number, boolean>>({});
-	const [loadingPorts, setLoadingPorts] = useState<number[]>([]);
+        const refs = useContext(ControlRefsContext);
+
+        const [statuses, setStatuses] = useState<Record<number, boolean>>({});
+        const [loadingPorts, setLoadingPorts] = useState<number[]>([]);
 
 	// Poll analyser health every 5s
 	useEffect(() => {
@@ -81,22 +84,24 @@ export default function AnalyzerControlsSidebar() {
 								{loading && <LoaderCircle className="h-3 w-3 animate-spin" />}
 							</div>
 							<div className="space-x-1">
-								<Button
-									size="icon"
-									variant="outline"
-									onClick={() => setAnalyserState(p, true)}
-									disabled={alive || loading}
-									className="h-7 w-7"
-								>
+                                                                <Button
+                                                                        ref={refs ? (el => { if (el) refs.analyserStart.current[p] = el; }) : undefined}
+                                                                        size="icon"
+                                                                        variant="outline"
+                                                                        onClick={() => setAnalyserState(p, true)}
+                                                                        disabled={alive || loading}
+                                                                        className="h-7 w-7"
+                                                                >
 									<Play className="h-4 w-4" />
 								</Button>
-								<Button
-									size="icon"
-									variant="destructive"
-									onClick={() => setAnalyserState(p, false)}
-									disabled={!alive || loading}
-									className="h-7 w-7"
-								>
+                                                                <Button
+                                                                        ref={refs ? (el => { if (el) refs.analyserStop.current[p] = el; }) : undefined}
+                                                                        size="icon"
+                                                                        variant="destructive"
+                                                                        onClick={() => setAnalyserState(p, false)}
+                                                                        disabled={!alive || loading}
+                                                                        className="h-7 w-7"
+                                                                >
 									<StopCircle className="h-4 w-4" />
 								</Button>
 							</div>
