@@ -13,7 +13,8 @@ object DistributorApp {
   private def startHttpServer(routes: Route)(implicit system: ActorSystem[_]): Unit = {
     import system.executionContext
 
-    val futureBinding = Http().newServerAt("0.0.0.0", 8080).bind(routes)
+    val port = sys.env.get("APP_PORT").flatMap(_.toIntOption).getOrElse(8080)
+    val futureBinding = Http().newServerAt("0.0.0.0", port).bind(routes)
     futureBinding.onComplete {
       case Success(binding) =>
         val address = binding.localAddress

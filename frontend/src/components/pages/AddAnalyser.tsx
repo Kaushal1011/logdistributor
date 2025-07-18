@@ -5,13 +5,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { motion } from 'framer-motion';
+import { DISTRIBUTOR_API, TEST_ANALYSERS } from '@/config';
 
 // ──────────────────────────────────────────────────────────────────────────────
 //  Constants
 // ──────────────────────────────────────────────────────────────────────────────
 
-const DISTRIBUTOR_API = 'http://localhost:8080/distributor';
-const TEST_PORTS = [8001, 8002, 8003, 8004, 8005, 8006];
+const TEST_PORTS = TEST_ANALYSERS.map((a) => a.port);
+const DEFAULT_ANALYSER_HOST =
+        import.meta.env.VITE_DEFAULT_ANALYSER_HOST ?? 'localhost';
 
 // ──────────────────────────────────────────────────────────────────────────────
 //  Types
@@ -37,8 +39,8 @@ export default function ManageAnalysersPage() {
 	// Form fields
 	const [name, setName] = useState('');
 	const [uuid, setUuid] = useState('');
-	const [host, setHost] = useState('localhost');
-	const [port, setPort] = useState(8001);
+        const [host, setHost] = useState(DEFAULT_ANALYSER_HOST);
+        const [port, setPort] = useState(TEST_ANALYSERS[0].port);
 	const [weight, setWeight] = useState(1);
 	const [status, setStatus] = useState<string | null>(null);
 
@@ -81,31 +83,30 @@ export default function ManageAnalysersPage() {
 	};
 
 	// Auto‑add a batch of dummy analysers for testing
-	const autoAddTestAnalysers = async () => {
-		setStatus(null);
-		try {
-			await Promise.all(
-				// eslint-disable-next-line @typescript-eslint/no-unused-vars
-				TEST_PORTS.map(async (p, _idx) => {
-					const body = {
-						name: `Analyser-${p}`,
-						uuid: `analyser-${p}`,
-						url: `http://analyser${p}:${p}`,
-						weight: 1,
-					};
-					await fetch(`${DISTRIBUTOR_API}/analyser`, {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify(body),
-					});
-				})
-			);
-			setStatus('✔ Added test analysers');
-			fetchAnalysers();
-		} catch {
-			setStatus('✖ Failed to add tests');
-		}
-	};
+        const autoAddTestAnalysers = async () => {
+                setStatus(null);
+                try {
+                        await Promise.all(
+                                TEST_ANALYSERS.map(async (a) => {
+                                        const body = {
+                                                name: `Analyser-${a.port}`,
+                                                uuid: `analyser-${a.port}`,
+                                                url: a.url,
+                                                weight: a.weight,
+                                        };
+                                        await fetch(`${DISTRIBUTOR_API}/analyser`, {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify(body),
+                                        });
+                                })
+                        );
+                        setStatus('✔ Added test analysers');
+                        fetchAnalysers();
+                } catch {
+                        setStatus('✖ Failed to add tests');
+                }
+        };
 
 	// ─────────────── UI ───────────────
 	return (

@@ -2,8 +2,9 @@ import { useContext, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import ControlRefsContext from '@/context/ControlRefsContext';
 import Modal from '@/components/ui/Modal';
+import { TEST_ANALYSERS } from '@/config';
 
-const ANALYSER_PORTS = [8001, 8002, 8003, 8004, 8005, 8006];
+const ANALYSER_PORTS = TEST_ANALYSERS.map((a) => a.port);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
