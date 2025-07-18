@@ -5,8 +5,9 @@ import { Card } from '@/components/ui/card';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, Label } from 'recharts';
 
 import { motion } from 'framer-motion';
+import { TEST_ANALYSERS, ANALYSER_HOST } from '@/config';
 
-const ANALYSER_PORTS = [8001, 8002, 8003, 8004, 8005, 8006];
+const ANALYSER_PORTS = TEST_ANALYSERS.map((a) => a.port);
 
 export default function Dashboard() {
 	const [packetSeries, setPacketSeries] = useState<Record<string, number>[]>([]);
@@ -32,8 +33,8 @@ export default function Dashboard() {
 			const packets: Record<string, number> = {};
 			const messages: Record<string, number> = {};
 			await Promise.all(
-				ANALYSER_PORTS.map(async (port) => {
-					const jsonObj = await fetch(`http://localhost:${port}/custom_metrics`).then((r) => r.json());
+                                ANALYSER_PORTS.map(async (port) => {
+                                        const jsonObj = await fetch(`http://${ANALYSER_HOST}:${port}/custom_metrics`).then((r) => r.json());
 					// regex match
 					const pktMatch = jsonObj?.packets;
 					const msgMatch = jsonObj?.messages;

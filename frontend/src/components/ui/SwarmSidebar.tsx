@@ -7,8 +7,7 @@ import { Play, StopCircle } from 'lucide-react';
 import ControlRefsContext from '@/context/ControlRefsContext';
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-
-const LOCUST_MASTER = 'http://localhost:8089';
+import { LOCUST_MASTER } from '@/config';
 
 interface SwarmMetrics {
 	totalRequests: number;

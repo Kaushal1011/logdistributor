@@ -6,11 +6,12 @@ import { LoaderCircle, Play, StopCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import ControlRefsContext from '@/context/ControlRefsContext';
+import { TEST_ANALYSERS, ANALYSER_HOST } from '@/config';
 
 // ──────────────────────────────────────────────────────────────────────────────
 //  Shared Constants
 // ──────────────────────────────────────────────────────────────────────────────
-const ANALYSER_PORTS = [8001, 8002, 8003, 8004, 8005, 8006];
+const ANALYSER_PORTS = TEST_ANALYSERS.map((a) => a.port);
 
 const fadeVariant = {
         hidden: { opacity: 0, y: 8 },
@@ -33,8 +34,8 @@ export default function AnalyzerControlsSidebar() {
 	const refreshAll = async () => {
 		const entries = await Promise.all(
 			ANALYSER_PORTS.map(async (p) => {
-				try {
-					const res = await fetch(`http://localhost:${p}/heartbeat`);
+                                try {
+                                        const res = await fetch(`http://${ANALYSER_HOST}:${p}/heartbeat`);
 					if (!res.ok) throw new Error();
 					const data = await res.json();
 					return [p, Boolean(data.alive)] as const;
@@ -50,7 +51,7 @@ export default function AnalyzerControlsSidebar() {
 	const setAnalyserState = async (port: number, up: boolean) => {
 		try {
 			setLoadingPorts((prev) => [...prev, port]);
-			await fetch(`http://localhost:${port}/internal/simulate/${up ? 'begin' : 'fail'}`, {
+                        await fetch(`http://${ANALYSER_HOST}:${port}/internal/simulate/${up ? 'begin' : 'fail'}`, {
 				method: 'POST',
 			});
 			await refreshAll();
