@@ -86,7 +86,7 @@ export default function ManageAnalysersPage() {
 		try {
 			await Promise.all(
 				// eslint-disable-next-line @typescript-eslint/no-unused-vars
-				TEST_PORTS.map(async (p, idx) => {
+				TEST_PORTS.map(async (p, _idx) => {
 					const body = {
 						name: `Analyser-${p}`,
 						uuid: `analyser-${p}`,
@@ -108,12 +108,12 @@ export default function ManageAnalysersPage() {
 	};
 
 	// ─────────────── UI ───────────────
-        return (
-                <motion.div
-                        className="flex-1 overflow-y-auto p-6 flex flex-col gap-6"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0, transition: { duration: 0.15 } }}
-                >
+	return (
+		<motion.div
+			className="flex-1 overflow-y-auto p-6 flex flex-col gap-6"
+			initial={{ opacity: 0, y: 8 }}
+			animate={{ opacity: 1, y: 0, transition: { duration: 0.15 } }}
+		>
 			{/* Register form */}
 			<Card className="max-w-2xl mx-auto w-full p-6 space-y-4">
 				<CardHeader>

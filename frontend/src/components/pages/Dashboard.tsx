@@ -14,7 +14,9 @@ export default function Dashboard() {
 	const [packetRateSeries, setPacketRateSeries] = useState<Record<string, number>[]>([]);
 	const [messageRateSeries, setMessageRateSeries] = useState<Record<string, number>[]>([]);
 
-	const lastSnapshot = useRef<{ packets: Record<string, number>; messages: Record<string, number>; ts: number }>();
+	const lastSnapshot = useRef<{ packets: Record<string, number>; messages: Record<string, number>; ts: number } | undefined>(
+		undefined
+	);
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const [pieData, setPieData] = useState<any[]>([]);
@@ -205,7 +207,7 @@ export default function Dashboard() {
 								label={(d) => d.name.replace('analyser-', '')}
 								isAnimationActive={false}
 							>
-								{sortedPieData.map((entry, index) => (
+								{sortedPieData.map((_entry, index) => (
 									<Cell key={`c-${index}`} fill={COLORS[index % COLORS.length]} />
 								))}
 							</Pie>

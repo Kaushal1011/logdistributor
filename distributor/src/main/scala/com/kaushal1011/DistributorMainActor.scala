@@ -19,7 +19,6 @@ object DistributorMainActor {
     }
   }
 
-  /** Public factory */
   def apply(workers: List[ActorRef[Command]]): Behavior[Command] =
     Behaviors.setup[Command] { ctx =>
       Behaviors.withTimers[Command] { timers =>

@@ -70,10 +70,11 @@ object DistributorWorker {
                             traffic:    Map[String, Long]
                           ): Analyser = {
     val totalAfter = traffic.values.sum + packetSize
+    val totalWeight = analysers.map(_.weight).sum
     analysers.minBy { a =>
       val sent     = traffic.getOrElse(a.uuid, 0L).toDouble
-      val expected = a.weight * totalAfter
-      (sent - expected) / a.weight
+      val expected = (a.weight / totalWeight) * totalAfter
+      (sent - expected)
     }
   }
 }

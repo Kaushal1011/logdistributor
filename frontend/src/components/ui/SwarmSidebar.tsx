@@ -21,18 +21,18 @@ interface SwarmMetrics {
 type MetricsSnapshot = SwarmMetrics & { ts: number };
 
 const fadeVariant = {
-        hidden: { opacity: 0, y: 8 },
-        show: { opacity: 1, y: 0, transition: { duration: 0.15 } },
+	hidden: { opacity: 0, y: 8 },
+	show: { opacity: 1, y: 0, transition: { duration: 0.15 } },
 };
 
 export default function SwarmControlsSidebar() {
-        const refs = useContext(ControlRefsContext);
+	const refs = useContext(ControlRefsContext);
 
-        const [swarming, setSwarming] = useState(false);
-        const [maxUsers, setMaxUsers] = useState(100);
-        const [hatchRate, setHatchRate] = useState(10);
-        const [metrics, setMetrics] = useState<SwarmMetrics | null>(null);
-        const [metricsHistory, setMetricsHistory] = useState<MetricsSnapshot[]>([]);
+	const [swarming, setSwarming] = useState(false);
+	const [maxUsers, setMaxUsers] = useState(100);
+	const [hatchRate, setHatchRate] = useState(10);
+	const [metrics, setMetrics] = useState<SwarmMetrics | null>(null);
+	const [metricsHistory, setMetricsHistory] = useState<MetricsSnapshot[]>([]);
 
 	// Fetch live metrics every 2s while swarming
 	useEffect(() => {
@@ -40,7 +40,6 @@ export default function SwarmControlsSidebar() {
 		const id = setInterval(fetchMetrics, 2000);
 		fetchMetrics();
 		return () => clearInterval(id);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [swarming]);
 
 	const fetchMetrics = async () => {
@@ -67,33 +66,33 @@ export default function SwarmControlsSidebar() {
 		}
 	};
 
-        const startSwarm = async () => {
-                try {
-                        await fetch(`${LOCUST_MASTER}/swarm`, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                                body: new URLSearchParams({
-                                        user_count: String(maxUsers),
-                                        spawn_rate: String(hatchRate),
-                                }),
-                        });
-                        setSwarming(true);
-                } catch (err) {
-                        console.error(err);
-                }
-        };
+	const startSwarm = async () => {
+		try {
+			await fetch(`${LOCUST_MASTER}/swarm`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: new URLSearchParams({
+					user_count: String(maxUsers),
+					spawn_rate: String(hatchRate),
+				}),
+			});
+			setSwarming(true);
+		} catch (err) {
+			console.error(err);
+		}
+	};
 
-        const stopSwarm = async () => {
-                try {
-                        await fetch(`${LOCUST_MASTER}/stop`, { method: 'GET' });
-                        setSwarming(false);
-                } catch (err) {
-                        console.error(err);
-                }
-        };
+	const stopSwarm = async () => {
+		try {
+			await fetch(`${LOCUST_MASTER}/stop`, { method: 'GET' });
+			setSwarming(false);
+		} catch (err) {
+			console.error(err);
+		}
+	};
 
 	return (
-                <aside className="h-full w-full shrink-0 border-b bg-card/40 p-6 space-y-6 flex flex-col">
+		<aside className="h-full w-full shrink-0 border-b bg-card/40 p-6 space-y-6 flex flex-col">
 			{/* Swarm controls */}
 			<motion.div variants={fadeVariant} initial="hidden" animate="show">
 				<h3 className="font-semibold text-sm mb-2">Locust Swarm</h3>
@@ -119,29 +118,29 @@ export default function SwarmControlsSidebar() {
 						placeholder="Hatch rate/s"
 					/>
 				</div>
-                                {!swarming ? (
-                                        <Button
-                                                ref={refs ? refs.swarmStart : undefined}
-                                                onClick={startSwarm}
-                                                variant="secondary"
-                                                className="w-full flex items-center gap-2"
-                                                size="sm"
-                                        >
-                                                <Play className="h-4 w-4" />
-                                                Start Swarm
-                                        </Button>
-                                ) : (
-                                        <Button
-                                                ref={refs ? refs.swarmStop : undefined}
-                                                onClick={stopSwarm}
-                                                variant="destructive"
-                                                className="w-full flex items-center gap-2"
-                                                size="sm"
-                                        >
-                                                <StopCircle className="h-4 w-4" />
-                                                Stop Swarm
-                                        </Button>
-                                )}
+				{!swarming ? (
+					<Button
+						ref={refs ? refs.swarmStart : undefined}
+						onClick={startSwarm}
+						variant="secondary"
+						className="w-full flex items-center gap-2"
+						size="sm"
+					>
+						<Play className="h-4 w-4" />
+						Start Swarm
+					</Button>
+				) : (
+					<Button
+						ref={refs ? refs.swarmStop : undefined}
+						onClick={stopSwarm}
+						variant="destructive"
+						className="w-full flex items-center gap-2"
+						size="sm"
+					>
+						<StopCircle className="h-4 w-4" />
+						Stop Swarm
+					</Button>
+				)}
 			</motion.div>
 
 			{/* Live metrics */}
@@ -171,31 +170,38 @@ export default function SwarmControlsSidebar() {
 						</div>
 					</div>
 
-                                        {metricsHistory.length > 2 && (
-                                                <div className="space-y-3 pt-2">
-                                                        <h4 className="text-xs font-medium text-muted-foreground">Trend (≈ last {metricsHistory.length * 2}s)</h4>
-                                                        {(
-                                                                [
-                                                                        ['currentRps', 'RPS'],
-                                                                        ['totalFailures', 'Fails/s'],
-                                                                        ['avgResponseTime', 'Avg ms'],
-                                                                        ['users', 'Users'],
-                                                                ] as const
-                                                        ).map(([key, label]) => (
-                                                                <div key={key} className="h-16 w-full">
-                                                                        <span className="text-[10px]">{label}</span>
-                                                                        <ResponsiveContainer width="100%" height="100%">
-                                                                                <LineChart data={metricsHistory} margin={{ top: 0, right: 4, left: 0, bottom: 0 }}>
-                                                                                        <XAxis dataKey="ts" hide />
-                                                                                        <YAxis width={28} tickFormatter={(v) => Number(v).toFixed(0)} />
-                                                                                        <Tooltip labelFormatter={(t) => new Date(Number(t)).toLocaleTimeString()} />
-                                                                                        <Line type="monotone" dataKey={key} strokeWidth={2} dot={false} isAnimationActive={false} stroke="#8884d8" />
-                                                                                </LineChart>
-                                                                        </ResponsiveContainer>
-                                                                </div>
-                                                        ))}
-                                                </div>
-                                        )}
+					{metricsHistory.length > 2 && (
+						<div className="space-y-3 pt-2">
+							<h4 className="text-xs font-medium text-muted-foreground">Trend (≈ last {metricsHistory.length * 2}s)</h4>
+							{(
+								[
+									['currentRps', 'RPS'],
+									['totalFailures', 'Fails/s'],
+									['avgResponseTime', 'Avg ms'],
+									['users', 'Users'],
+								] as const
+							).map(([key, label]) => (
+								<div key={key} className="h-16 w-full">
+									<span className="text-[10px]">{label}</span>
+									<ResponsiveContainer width="100%" height="100%">
+										<LineChart data={metricsHistory} margin={{ top: 0, right: 4, left: 0, bottom: 0 }}>
+											<XAxis dataKey="ts" hide />
+											<YAxis width={28} tickFormatter={(v) => Number(v).toFixed(0)} />
+											<Tooltip labelFormatter={(t) => new Date(Number(t)).toLocaleTimeString()} />
+											<Line
+												type="monotone"
+												dataKey={key}
+												strokeWidth={2}
+												dot={false}
+												isAnimationActive={false}
+												stroke="#8884d8"
+											/>
+										</LineChart>
+									</ResponsiveContainer>
+								</div>
+							))}
+						</div>
+					)}
 				</motion.div>
 			)}
 		</aside>
