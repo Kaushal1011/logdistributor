@@ -20,7 +20,7 @@ def random_packet():
 
 class AnalyserUser(HttpUser):
 
-    wait_time = between(0.001, 0.1)
+    wait_time = between(0.01, 0.2)
 
     @task
     def send_packet(self):
