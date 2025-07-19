@@ -1,11 +1,19 @@
-# main.py
+# A simple FastAPI application to simulate the analyser behavior
+# and provide endpoints for packet analysis, health checks, and custom metrics.
+# Supports logging and monitoring with Prometheus and Grafana.
+# Very basic implementation for demonstration purposes.
+# - Could be extended with a reset endpoint to reset the state of the analyser.
+# - Could be extended with auth to secure the endpoints where only the distributor can send packets
+# - Probably auth is not needed as the distributor is the only one sending packets and it will be run in a secure environment.
+# - Could be extended with more complex logic to analyze the packets, queue them in kafka to be used by other services, etc.
+
 from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from prometheus_client import Counter, Gauge, make_asgi_app
 
 
-# ──────────────── Pydantic models ────────────────
+# Data Model as required in the take home
 class LogMessage(BaseModel):
     level: str
     message: str
@@ -13,16 +21,16 @@ class LogMessage(BaseModel):
 
 class LogPacket(BaseModel):
     id: str
-    timestamp: int  # epoch millis
+    timestamp: int
     messages: list[LogMessage]
 
 
-# ──────────────── FastAPI app ────────────────
 app = FastAPI(title="Log-Analyser")
 
+# All CORS origins are allowed for simplicity, but this could be restricted in production.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins for simplicity
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -35,7 +43,6 @@ APP_LABEL = "fastapi_analyser"
 
 live_state = {"alive": True, "packets": 0, "messages": 0}
 
-# ──────────────── Prometheus custom metrics ────────────────
 PACKETS = Counter(
     "analyser_packets_total",
     "Total packets processed by this analyser",
@@ -54,12 +61,11 @@ ALIVE = Gauge(
     labelnames=["app"],
 )
 
-# initialise labels once
+
 PACKETS.labels(app=APP_LABEL)
 ALIVE.labels(app=APP_LABEL).set(1)
 
 
-# ──────────────── End-points ────────────────
 @app.post("/analyse")
 async def analyse(pkt: LogPacket):
     live_state["packets"] += 1
@@ -103,6 +109,6 @@ async def get_custom_metrics():
 
 app.include_router(router)
 
-# ──────────────── /metrics endpoint ────────────────
-metrics_app = make_asgi_app()  # exposes all default + custom metrics
+
+metrics_app = make_asgi_app()
 app.mount("/metrics", metrics_app)

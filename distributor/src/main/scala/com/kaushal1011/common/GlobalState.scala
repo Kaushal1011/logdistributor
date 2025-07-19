@@ -36,19 +36,13 @@ object GlobalState {
 
   /** Increment the traffic counter for the given analyser *name*. */
   def recordTraffic(analyserUuid: String, nMessages: Int): Unit =
-//    println(s"Recording traffic for analyser $analyserUuid: $nMessages messages")
+
 
     traffic.updateWith(analyserUuid) {
       case Some(count) => Some(count + nMessages)
       case None        => Some(nMessages.toLong)
 
     }
-
-//    println(s"Updated traffic for analyser $analyserUuid: ${traffic(analyserUuid)} messages")
-
-  // ───────────────────────────────────────────
-  //  Read-only accessors
-  // ───────────────────────────────────────────
 
   /** Current snapshot of all active analysers. */
   def allAnalysers: Iterable[Analyser] =

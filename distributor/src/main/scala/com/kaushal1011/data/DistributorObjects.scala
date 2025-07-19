@@ -1,5 +1,8 @@
 package com.kaushal1011.data
 
+
+// Data Model as required by the Distributor
+
 case class LogMessage(
                        level: String,
                        message: String
@@ -10,7 +13,7 @@ case class LogPacket(
                       timestamp: Long,
                       messages: List[LogMessage]
                     )
-
+// Internal class used by the Distributor to manage analysers
 case class Analyser(
                      uuid: String,
                      name: String,
@@ -18,6 +21,8 @@ case class Analyser(
                      weight: Double,
                    )
 
+
+// Communication protocol for the Distributor actors
 
 trait Command
 

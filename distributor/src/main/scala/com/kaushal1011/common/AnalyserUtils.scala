@@ -21,7 +21,6 @@ object AnalyserUtils {
       .connectTimeout(Timeout)
       .build()
 
-  /* ───────── health probe (blocks ≤ 500 ms) ───────── */
   def checkHealthy(a: Analyser): Boolean = {
     val req = HttpRequest.newBuilder()
       .uri(URI.create(s"${a.url}/heartbeat"))

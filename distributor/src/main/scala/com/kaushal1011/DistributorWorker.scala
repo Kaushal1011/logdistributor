@@ -8,13 +8,10 @@ import com.kaushal1011.common.{GlobalState, AnalyserUtils}
 object DistributorWorker {
   
 
-  /** Stateless-ish behaviour: all shared data live in GlobalState */
+  /** Stateless-ish behaviour: all shared data lives in GlobalState */
   def apply(): Behavior[Command] = Behaviors.receive { (ctx, msg) =>
     msg match {
 
-      // ─────────────────────────────────────────────────────────────
-      // 1.  Route a packet with weighted round-robin (deficit variant)
-      // ─────────────────────────────────────────────────────────────
       case ProcessPacket(packet) =>
         val analysers = GlobalState.allAnalysers.toSeq
         if (analysers.isEmpty) {
@@ -49,9 +46,6 @@ object DistributorWorker {
           }
         }
 
-      // ─────────────────────────────────────────────────────────────
-      // 2.  Keep GlobalState’s analyser registry in sync
-      // ─────────────────────────────────────────────────────────────
       case AddAnalyserWorker(analyser) =>
         ctx.log.info("Registering analyser {} (weight {})", analyser.name, analyser.weight)
         GlobalState.register(analyser)
@@ -63,7 +57,12 @@ object DistributorWorker {
         Behaviors.same
     }
   }
-  
+
+  /**
+  * Picks the best analyser based on the current traffic and packet size.
+  * The analyser with the least deviation from its expected load is chosen.
+  * TODO: sent-expected coult be normalized by the total traffic
+  */
   private def pickAnalyser(
                             packetSize: Int,
                             analysers:  Seq[Analyser],

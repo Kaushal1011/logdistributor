@@ -19,6 +19,9 @@ class DistributorRoutes(mainActor: ActorRef[Command])(implicit val system: Actor
   private implicit val timeout: Timeout = Timeout.create(system.settings.config.getDuration("my-app.routes.ask-timeout"))
   private implicit val ec: ExecutionContextExecutor = system.executionContext
 
+  // Helper methods to interact with the main actor
+
+  // These methods use the ask pattern to send messages and receive responses
   private def addPacket(pkt: LogPacket): Future[Boolean] =
     mainActor.ask[Boolean](ref => AddPacket(pkt, ref))
 
@@ -29,6 +32,7 @@ class DistributorRoutes(mainActor: ActorRef[Command])(implicit val system: Actor
     mainActor.ask[AnalysersReply](ref => GetAnalysers(ref)).map(_.analysers)
 
 
+  // Define the HTTP routes uses directives and akka's dsl to create the routes
   def distributorRoutes: Route = cors(
 
   ) {

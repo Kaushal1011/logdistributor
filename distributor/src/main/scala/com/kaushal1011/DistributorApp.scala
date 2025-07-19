@@ -42,23 +42,8 @@ object DistributorApp {
       // Step 2: Spawn main distributor actor with worker refs
       val mainActor = context.spawn(DistributorMainActor(workers), "DistributorMainActor")
 
-      // Step 2.1: Add analysers for testing
-//      val analyserPortList = (8001 to 8006).toList
-//
-//      analyserPortList.foreach { port =>
-//        val analyser = Analyser(
-//          uuid = s"analyser-$port",
-//          name = s"Analyser-$port",
-//          url = s"http://analyser${port}:$port",
-//          weight = 1.0
-//        )
-//        mainActor ! AddAnalyser(analyser, null)
-//      }
-
-
       // Step 3: Create routes
       val routes = new DistributorRoutes(mainActor)(context.system)
-
 
       // Step 4: Start HTTP server
       startHttpServer(routes.distributorRoutes)(context.system)
