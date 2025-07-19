@@ -2,6 +2,12 @@
 
 This repository implements a log packet distributor using Akka HTTP and FastAPI. It simulates a distributed system where log packets are sent to multiple analysers for processing. The system is designed to demonstrate weighted round-robin distribution of packets, health monitoring, and basic load testing.
 
+## Video Demos
+- [Cloning and Setup]()
+- [Interacting with the Applcation]()
+- [Extensive Testing of various scenarios]()
+- [Mid Development Demo (WIP) - Some explainations and assumptions While Developing](https://youtu.be/ryK-8MJ8U9Q?si=tL8crjplBCZeoJrf)
+- Technical Deep dive and walkthrough: Can be made available on request! 
 
 ## Associated Content
 
@@ -9,22 +15,12 @@ This repository implements a log packet distributor using Akka HTTP and FastAPI.
 - [Specfication and Testing Resutls](./SPECdoc.md)
 - [API Documentation](./APIdoc.md)
 - [Improvements and Future Work](./Improvements.md)
-
+- [Testing and Results](./README.md#testing-and-results)
 
 ## Architecture Overview
 
 ![Architecture](./docs/arc.png)
 
-## Repository structure
-
-```
-/                – top‑level Docker Compose file
-/analyser        – FastAPI service that accepts log packets
-/distributor     – Akka HTTP application distributing packets to analysers
-/frontend        – React + TypeScript web interface (Vite)
-/prometheus      – example Prometheus configuration (currently unused)
-/locustfile.py   – Locust load‑testing script
-```
 
 ## Prerequisites
 
@@ -163,3 +159,14 @@ I tested the failure and recovery of analysers by simulating failures using the 
 Interestingly, I observed that the throughput of the system increases when there are no new users hatching just old users putting serveral thousand requests. I think this may be how I have my Akka HTTP service configured, but it is worth noting that the throughput can be significantly higher when there are no new users hatching.
 
 ![Throughput with Concurrent Requests](./docs/concur.png)
+
+## Repository structure
+
+```
+/                – top‑level Docker Compose file
+/analyser        – FastAPI service that accepts log packets
+/distributor     – Akka HTTP application distributing packets to analysers
+/frontend        – React + TypeScript web interface (Vite)
+/prometheus      – example Prometheus configuration (currently unused)
+/locustfile.py   – Locust load‑testing script
+```

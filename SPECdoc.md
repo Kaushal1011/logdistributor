@@ -16,7 +16,7 @@ The service has a global state which is a singleton class that uses concurrent d
 
 #### Routing Algorithm
 
-The routing algorithm while refered to in the read me as `weighted round-robin` is designed to distribute log packets evenly across all available analysers. I am not sure how similar it is to the traditional weighted round-robin algorithm, but here is a brief overview of how it works:
+The routing algorithm while refered to in the read me as `deficit weighted round-robin` is designed to distribute log packets evenly across all available analysers. I am not sure how similar it is to the traditional weighted round-robin algorithm, but here is a brief overview of how it works:
 
 The algorithm uses `deficit = sent - expected` to track the difference between the number of packets sent to an analyser and the expected number of packets based on its weight. The analyser with the least deficit is selected to receive the next packet. If an analyser is down or unreachable, it is temporarily removed from the pool of available analysers until it is healthy again.
 
@@ -28,7 +28,7 @@ Simple FastAPI service that accepts log packets and exposes Prometheus metrics. 
 
 ### Frontend
 
-React + TypeScript + ShadCNUI + Recharts + Vite based web interface that allows users to interact with the Log Distributor system. It provides a simple UI to view the status of analysers, send log packets, and monitor the health of the system. AI was extensively used to generate the frontend code, it did a decent job, but some manual adjustments were needed to make it work as expected. (I specifically prompted it with the best use of react that I know :P, but still tried to keep it simple and readable).
+React + TypeScript + ShadCNUI + Recharts + Vite based web interface that allows users to interact with the Log Distributor system. It provides a simple UI to view the status of analysers, send log packets, and monitor the health of the system. 
 
 ### Docker Compose
 

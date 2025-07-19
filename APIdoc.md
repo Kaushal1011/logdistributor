@@ -134,7 +134,3 @@ curl -XPOST http://localhost:8080/distributor/packet \
      -H "Content-Type: application/json" \
      -d '{"id":"p1","timestamp":1700000,"messages":[{"level":"INFO","message":"demo"}]}'
 ```
-
----
-This file documents the current API as implemented in the
-repository’s source code.

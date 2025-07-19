@@ -55,7 +55,7 @@ The current implementation of the distributor uses a singleton shared state to m
 
 CRDT would not be a good choice for the failure and recovery detection of analysers. Instead, each worker actor should have its own failure and recovery detector thread. This would allow for more granular control over the health monitoring of analysers and reduce the risk of false positives or negatives in health checks. Each worker could independently determine the health status of its assigned analyser, improving overall system reliability.
 
-#### Approach 2
+### Approach 2
 
 #### Not using any shared state at all
 
