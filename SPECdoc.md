@@ -4,7 +4,7 @@
 
 ![Architecture](./docs/arc.png)
 
-The above diagram illustrates the architecture of the Log Distributor system. It consists of a central distributor service that routes log packets to multiple analysers, each capable of processing and monitoring logs. The frontend provides a user interface for interaction, while the load testing is handled by Locust. Jmeter can be used as an alternative for load testing, the `Test Plan.jmx` file contains a sample configuration.
+The above diagram illustrates the architecture of the Log Distributor system. It consists of a central distributor service that routes log packets to multiple analysers, each capable of processing and monitoring logs. The frontend provides a user interface for interaction, while the load testing is handled by Locust. JMeter can be used as an alternative for load testing; the `Test Plan.jmx` file contains a sample configuration.
 
 ### Distributor 
 
@@ -48,7 +48,7 @@ I was able to capture a maximum load of around 5000 requests per second using JM
 
 #### Failure and Recovery Testing
 
-I tested the failure and recovery of analysers by simulating failures using the `/internal/simulate/fail` endpoint. This endpoint allows you to mark an analyser as down, and the distributor will stop routing packets to it. You can then use the `/internal/simulate/begin` endpoint to bring the analyser back online, and the distributor will resume routing packets to it. I tested on different ratio: 1:=:1 and 1:through:6
+I tested the failure and recovery of analysers by simulating failures using the `/internal/simulate/fail` endpoint. This endpoint allows you to mark an analyser as down, and the distributor will stop routing packets to it. You can then use the `/internal/simulate/begin` endpoint to bring the analyser back online, and the distributor will resume routing packets to it. I tested on different ratios: 1:1 and 1:6
 
 ![Failure and Recovery](./docs/fr1.png)
 
@@ -56,6 +56,6 @@ I tested the failure and recovery of analysers by simulating failures using the 
 
 #### Throughput with Concurrent Requests
 
-Interestingly, I observed that the throughput of the system increases when there are no new users hatching just old users putting serveral thousand requests. I think this may be how I have my Akka HTTP service configured, but it is worth noting that the throughput can be significantly higher when there are no new users hatching.
+Interestingly, I observed that the throughput of the system increases when there are no new users hatching just old users putting several thousand requests. I think this may be how I have my Akka HTTP service configured, but it is worth noting that the throughput can be significantly higher when there are no new users hatching.
 
 ![Throughput with Concurrent Requests](./docs/concur.png)

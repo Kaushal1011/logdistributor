@@ -12,7 +12,7 @@ This repository implements a log packet distributor using Akka HTTP and FastAPI.
 ## Associated Content
 
 - [Task and Deliverables](./README.md#task-and-deliverables)
-- [Specfication and Testing Resutls](./SPECdoc.md)
+- [Specification and Testing Results](./SPECdoc.md)
 - [API Documentation](./APIdoc.md)
 - [Improvements and Future Work](./Improvements.md)
 - [Testing and Results](./README.md#testing-and-results)
@@ -57,7 +57,7 @@ Prometheus and Grafana definitions exist in the repository but are commented out
 
 - [ApiDoc](./APIdoc.md#models) describes the data model for log messages and packets.
 - [Scala Data Model](./distributor/src/main/scala/com/kaushal1011/data/DistributorObjects.scala) defines the data structures used in the Akka HTTP service.
-- [FastAPI Data Model](./analyser/app.py) defines the data mdoel as used in the FastAPI service.
+- [FastAPI Data Model](./analyser/app.py) defines the data model as used in the FastAPI service.
 
 ### Develop a multi-threaded web server that accepts a post request for a log packet
 
@@ -67,7 +67,7 @@ Prometheus and Grafana definitions exist in the repository but are commented out
 
 - [Throughput Results](./SPECdoc.md#load-testing-high-throughput) show that the system can handle high throughput with a maximum of around 5000 requests per second using JMeter and around 1800 requests per second using Locust.
 
-### Handle the condition of one or more analyzers going offline for a while, and then comingback online
+### Handle the condition of one or more analyzers going offline for a while, and then coming back online
 
 - [Failure and Recovery Testing](./SPECdoc.md#failure-and-recovery-testing) demonstrates how the system handles analyser failures and recovery using the `/internal/simulate/fail` and `/internal/simulate/begin` endpoints.
 
@@ -138,7 +138,7 @@ This stops and removes all containers.
 
 ### Load Testing (High Throughput)
 
-I was able to capture a maximum load of around 5000 requests per second using JMeter, the test plan is included. Using Locust(which is integrated into the Docker Compose setup) I was able to achieve a maximum of around 1800 requests per second. The load testing script is located in `locustfile.py`.
+I was able to capture a maximum load of around 5000 requests per second using JMeter, the test plan is included. Using Locust (which is integrated into the Docker Compose setup) I was able to achieve a maximum of around 1800 requests per second. The load testing script is located in `locustfile.py`.
 
 
 ![LoadTest5000](./docs/maxLoad.png)
@@ -148,7 +148,7 @@ I was able to capture a maximum load of around 5000 requests per second using JM
 
 ### Failure and Recovery Testing
 
-I tested the failure and recovery of analysers by simulating failures using the `/internal/simulate/fail` endpoint. This endpoint allows you to mark an analyser as down, and the distributor will stop routing packets to it. You can then use the `/internal/simulate/begin` endpoint to bring the analyser back online, and the distributor will resume routing packets to it. I tested on different ratio: 1:=:1 and 1:through:6
+I tested the failure and recovery of analysers by simulating failures using the `/internal/simulate/fail` endpoint. This endpoint allows you to mark an analyser as down, and the distributor will stop routing packets to it. You can then use the `/internal/simulate/begin` endpoint to bring the analyser back online, and the distributor will resume routing packets to it. I tested on different ratios: 1:1 and 1:6
 
 ![Failure and Recovery](./docs/fr1.png)
 
@@ -156,7 +156,7 @@ I tested the failure and recovery of analysers by simulating failures using the 
 
 ### Throughput with Concurrent Requests
 
-Interestingly, I observed that the throughput of the system increases when there are no new users hatching just old users putting serveral thousand requests. I think this may be how I have my Akka HTTP service configured, but it is worth noting that the throughput can be significantly higher when there are no new users hatching.
+Interestingly, I observed that the throughput of the system increases when there are no new users hatching just old users putting several thousand requests. I think this may be how I have my Akka HTTP service configured, but it is worth noting that the throughput can be significantly higher when there are no new users hatching.
 
 ![Throughput with Concurrent Requests](./docs/concur.png)
 
