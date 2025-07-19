@@ -33,8 +33,8 @@ export default function Dashboard() {
 			const packets: Record<string, number> = {};
 			const messages: Record<string, number> = {};
 			await Promise.all(
-                                ANALYSER_PORTS.map(async (port) => {
-                                        const jsonObj = await fetch(`http://${ANALYSER_HOST}:${port}/custom_metrics`).then((r) => r.json());
+				ANALYSER_PORTS.map(async (port) => {
+					const jsonObj = await fetch(`http://${ANALYSER_HOST}:${port}/custom_metrics`).then((r) => r.json());
 					// regex match
 					const pktMatch = jsonObj?.packets;
 					const msgMatch = jsonObj?.messages;
@@ -208,7 +208,8 @@ export default function Dashboard() {
 								label={(d) => d.name.replace('analyser-', '')}
 								isAnimationActive={false}
 							>
-								{sortedPieData.map((_entry, index) => (
+								{/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+								{sortedPieData.map((_entry: any, index: number) => (
 									<Cell key={`c-${index}`} fill={COLORS[index % COLORS.length]} />
 								))}
 							</Pie>

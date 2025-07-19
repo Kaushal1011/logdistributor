@@ -1,10 +1,10 @@
 import { createContext, useRef, type ReactNode } from 'react';
 
 export interface ControlRefs {
-	swarmStart: React.MutableRefObject<HTMLButtonElement | null>;
-	swarmStop: React.MutableRefObject<HTMLButtonElement | null>;
-	analyserStart: React.MutableRefObject<Record<number, HTMLButtonElement | null>>;
-	analyserStop: React.MutableRefObject<Record<number, HTMLButtonElement | null>>;
+	swarmStart: React.RefObject<HTMLButtonElement | null>;
+	swarmStop: React.RefObject<HTMLButtonElement | null>;
+	analyserStart: React.RefObject<Record<number, HTMLButtonElement | null>>;
+	analyserStop: React.RefObject<Record<number, HTMLButtonElement | null>>;
 }
 
 const ControlRefsContext = createContext<ControlRefs | null>(null);
