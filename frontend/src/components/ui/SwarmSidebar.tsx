@@ -7,7 +7,7 @@ import { Play, StopCircle } from 'lucide-react';
 import ControlRefsContext from '@/context/ControlRefsContext';
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-import { LOCUST_MASTER } from '@/config';
+import { LOCUST_MASTER, DISTRIBUTOR_API } from '@/config';
 
 interface SwarmMetrics {
 	totalRequests: number;
@@ -27,11 +27,32 @@ const fadeVariant = {
 export default function SwarmControlsSidebar() {
 	const refs = useContext(ControlRefsContext);
 
-	const [swarming, setSwarming] = useState(false);
-	const [maxUsers, setMaxUsers] = useState(100);
-	const [hatchRate, setHatchRate] = useState(10);
-	const [metrics, setMetrics] = useState<SwarmMetrics | null>(null);
-	const [metricsHistory, setMetricsHistory] = useState<MetricsSnapshot[]>([]);
+        const [swarming, setSwarming] = useState(false);
+        const [maxUsers, setMaxUsers] = useState(100);
+        const [hatchRate, setHatchRate] = useState(10);
+        const [analyserCount, setAnalyserCount] = useState<number>(0);
+        const [metrics, setMetrics] = useState<SwarmMetrics | null>(null);
+        const [metricsHistory, setMetricsHistory] = useState<MetricsSnapshot[]>([]);
+
+        // Fetch analyser count periodically
+        useEffect(() => {
+                const fetchCount = async () => {
+                        try {
+                                const res = await fetch(`${DISTRIBUTOR_API}/analyser`);
+                                if (res.ok) {
+                                        const data = await res.json();
+                                        setAnalyserCount(Array.isArray(data) ? data.length : 0);
+                                } else {
+                                        setAnalyserCount(0);
+                                }
+                        } catch {
+                                setAnalyserCount(0);
+                        }
+                };
+                fetchCount();
+                const id = setInterval(fetchCount, 5000);
+                return () => clearInterval(id);
+        }, []);
 
 	// Fetch live metrics every 2s while swarming
 	useEffect(() => {
@@ -65,21 +86,25 @@ export default function SwarmControlsSidebar() {
 		}
 	};
 
-	const startSwarm = async () => {
-		try {
-			await fetch(`${LOCUST_MASTER}/swarm`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-				body: new URLSearchParams({
-					user_count: String(maxUsers),
-					spawn_rate: String(hatchRate),
-				}),
-			});
-			setSwarming(true);
-		} catch (err) {
-			console.error(err);
-		}
-	};
+        const startSwarm = async () => {
+                if (analyserCount === 0) {
+                        alert('Please register at least one analyser before starting the swarm.');
+                        return;
+                }
+                try {
+                        await fetch(`${LOCUST_MASTER}/swarm`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                                body: new URLSearchParams({
+                                        user_count: String(maxUsers),
+                                        spawn_rate: String(hatchRate),
+                                }),
+                        });
+                        setSwarming(true);
+                } catch (err) {
+                        console.error(err);
+                }
+        };
 
 	const stopSwarm = async () => {
 		try {
@@ -117,17 +142,18 @@ export default function SwarmControlsSidebar() {
 						placeholder="Hatch rate/s"
 					/>
 				</div>
-				{!swarming ? (
-					<Button
-						ref={refs ? refs.swarmStart : undefined}
-						onClick={startSwarm}
-						variant="secondary"
-						className="w-full flex items-center gap-2"
-						size="sm"
-					>
-						<Play className="h-4 w-4" />
-						Start Swarm
-					</Button>
+                                {!swarming ? (
+                                        <Button
+                                                ref={refs ? refs.swarmStart : undefined}
+                                                onClick={startSwarm}
+                                                variant="secondary"
+                                                className="w-full flex items-center gap-2"
+                                                size="sm"
+                                                disabled={analyserCount === 0}
+                                        >
+                                                <Play className="h-4 w-4" />
+                                                Start Swarm
+                                        </Button>
 				) : (
 					<Button
 						ref={refs ? refs.swarmStop : undefined}
