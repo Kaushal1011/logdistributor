@@ -3,8 +3,9 @@
 This repository implements a log packet distributor using Akka HTTP and FastAPI. It simulates a distributed system where log packets are sent to multiple analysers for processing. The system is designed to demonstrate weighted round-robin distribution of packets, health monitoring, and basic load testing.
 
 ## Video Demos
-- [Cloning, Setup and Interacting with the Applcation]()
-- [Extensive Testing of various scenarios]()
+- [Cloning, Setup and Interacting with the Applcation](https://youtu.be/ibxmvrBD_Jw)
+- [Extensive Testing of various scenarios](https://youtu.be/oY12ETy_tQI)
+- [Mid Development Demo (WIP) - Some explainations and assumptions While Developing](https://youtu.be/ryK-8MJ8U9Q?si=tL8crjplBCZeoJrf)
 - Technical Deep dive and walkthrough: Can be made available on request! 
 
 ## Associated Content

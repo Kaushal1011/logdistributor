@@ -2,7 +2,17 @@
 
 This document outlines potential improvements and future work for the log distributor project: 
 
-# Identified Issues
+
+# Identified Issues and Recommendations
+
+At glance, the following issues have been identified in the current implementation:
+
+- Akka License is not open source anymore.
+- Ratio Consistency takes time under high load.
+- Contention on Global State.
+- Testing Limitations.
+- FastAPI is run with a single worker.
+- Lack of Unit and Integration Tests.
 
 ## 1. Akka HTTP License Change
 
@@ -30,6 +40,16 @@ The current setup shows the results of load testing and failure recovery testing
 
 # Improvements
 
+Given more time, the following improvements could be made to address the identified issues and enhance the overall system:
+
+- Migrate to Apache Pekko
+- Use gRPC (Protobufs) instead of HTTP
+- Use clustered setup for the distributor
+- Better management of shared state
+- FastAPI with multiple workers
+- Comprehensive testing suite
+- Unit tests for individual components
+- Integration tests for end-to-end scenarios
 
 ## Apache Pekko Instead of Akka (Solves 1st issue)
 
@@ -42,6 +62,12 @@ Special consideration was given to using gRPC instead of HTTP for the communicat
 ## Using clustered setup for the distributor (Solves 2nd issue)
 
 The current implementation of the distributor service is a single instance. For better scalability and fault tolerance, it would be beneficial to implement a clustered setup using Akka Cluster or Apache Pekko Cluster. This would allow multiple instances of the distributor to run in parallel, distributing the load and providing redundancy in case of failures.
+
+## Dynamic Scaling of Worker Actors
+
+
+Dynamic scaling of worker actors is a potential improvement for the log distributor system. The idea is to dynamically adjust the number of worker actors based on the load and concurrent users. This would involve first studying how load affects the performance of the system and what effects the worker size has on performance. Once this understanding is established, a mechanism could be implemented to dynamically scale the number of worker actors based on current load and user count. This could involve monitoring system performance metrics such as CPU usage, memory usage, and response times, and adjusting the number of workers accordingly. This would help ensure that the system can handle varying loads efficiently without overloading any single worker actor.
+
 
 ## Better Management of Shared State (Solves 2nd and 3rd issues)
 
