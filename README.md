@@ -13,7 +13,6 @@ This repository implements a log packet distributor using Akka HTTP and FastAPI.
 - [Specification and Testing Results](./SPECdoc.md)
 - [API Documentation](./APIdoc.md)
 - [Improvements and Future Work](./Improvements.md)
-- [Testing and Results](./README.md#testing-and-results)
 
 ## Architecture Overview
 
