@@ -1,5 +1,121 @@
 package com.kaushal1011.common
 
+import com.kaushal1011.data._
+import scala.math.max
+
+/**
+ * MetricsService provides methods to collect and aggregate metrics from the distributor system.
+ * It exposes analyser health status, traffic statistics, worker utilization, and system health.
+ */
+object MetricsService {
+
+  /**
+   * Get metrics for all analysers including health status and traffic statistics.
+   */
+  def getAnalyserMetrics(): List[AnalyserMetrics] = {
+    val allAnalysers = GlobalState.allAnalysers.toList
+    val brokenAnalysers = GlobalState.allBrokenAnalysers.toList
+
+    val activeMetrics = allAnalysers.map { analyser =>
+      AnalyserMetrics(
+        uuid = analyser.uuid,
+        name = analyser.name,
+        healthy = true,
+        packetsReceived = GlobalState.getPacketCount(analyser.uuid),
+        messagesReceived = GlobalState.getMessageCount(analyser.uuid),
+        weight = analyser.weight
+      )
+    }
+
+    val inactiveMetrics = brokenAnalysers.map { analyser =>
+      AnalyserMetrics(
+        uuid = analyser.uuid,
+        name = analyser.name,
+        healthy = false,
+        packetsReceived = GlobalState.getPacketCount(analyser.uuid),
+        messagesReceived = GlobalState.getMessageCount(analyser.uuid),
+        weight = analyser.weight
+      )
+    }
+
+    activeMetrics ++ inactiveMetrics
+  }
+
+  /**
+   * Get system-wide metrics including total packets/messages processed and throughput.
+   */
+  def getSystemMetrics(): SystemMetrics = {
+    val allAnalysers = GlobalState.allAnalysers.toList
+    val brokenAnalysers = GlobalState.allBrokenAnalysers.toList
+    val totalAnalysers = allAnalysers.size + brokenAnalysers.size
+    val healthyCount = allAnalysers.size
+    val unhealthyCount = brokenAnalysers.size
+
+    val totalPackets = GlobalState.getTotalPacketsProcessed
+    val totalMessages = GlobalState.getTotalMessagesProcessed
+    val uptime = GlobalState.getUptime
+
+    // Calculate average packet size
+    val avgPacketSize = if (totalPackets > 0) totalMessages.toDouble / totalPackets else 0.0
+
+    // Calculate throughput (packets and messages per second)
+    val uptimeSeconds = max(1, uptime / 1000.0) // Avoid division by zero
+    val packetsPerSec = totalPackets.toDouble / uptimeSeconds
+    val messagesPerSec = totalMessages.toDouble / uptimeSeconds
+
+    SystemMetrics(
+      totalAnalysers = totalAnalysers,
+      healthyAnalysers = healthyCount,
+      unhealthyAnalysers = unhealthyCount,
+      totalPacketsProcessed = totalPackets,
+      totalMessagesProcessed = totalMessages,
+      averagePacketSize = avgPacketSize,
+      packetsPerSecond = packetsPerSec,
+      messagesPerSecond = messagesPerSec,
+      uptime = uptime
+    )
+  }
+
+  /**
+   * Get traffic metrics (message counts) per analyser.
+   */
+  def getTrafficMetrics(): Map[String, Map[String, Any]] = {
+    val allAnalysers = GlobalState.allAnalysers.toList
+    val brokenAnalysers = GlobalState.allBrokenAnalysers.toList
+    val allAnalysersList = allAnalysers ++ brokenAnalysers
+
+    allAnalysersList.map { analyser =>
+      analyser.name -> Map(
+        "uuid" -> analyser.uuid,
+        "packets" -> GlobalState.getPacketCount(analyser.uuid),
+        "messages" -> GlobalState.getMessageCount(analyser.uuid),
+        "weight" -> analyser.weight,
+        "healthy" -> allAnalysers.contains(analyser)
+      )
+    }.toMap
+  }
+
+  /**
+   * Get overall health status including all analysers and system metrics.
+   */
+  def getHealthStatus(): HealthStatus = {
+    val analysers = getAnalyserMetrics()
+    val system = getSystemMetrics()
+    val status = if (system.healthyAnalysers > 0) "healthy" else "degraded"
+
+    HealthStatus(
+      status = status,
+      timestamp = System.currentTimeMillis(),
+      analysers = analysers,
+      system = system
+    )
+  }
+
+}
+
+
+package com.kaushal1011.common
+
 
 import scala.collection.concurrent.TrieMap
 import com.kaushal1011.data.Analyser
