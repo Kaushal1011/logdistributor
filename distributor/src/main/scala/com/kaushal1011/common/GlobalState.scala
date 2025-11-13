@@ -1,3 +1,61 @@
+package com.kaushal1011.metrics
+
+import com.kaushal1011.data.LogPacket
+import scala.collection.mutable
+
+/**
+ * MetricsRegistry provides centralized metrics management for the distributor.
+ * It tracks packet and message processing using counters and gauges.
+ */
+object MetricsRegistry {
+  private val packetsTotal = mutable.Map[String, Long]()
+  private val messagesTotal = mutable.Map[String, Long]()
+  private val messagesByLevel = mutable.Map[String, Long]()
+
+  /**
+   * Record a packet being processed
+   */
+  def recordPacket(packet: LogPacket): Unit = {
+    synchronized {
+      packetsTotal("total") = packetsTotal.getOrElse("total", 0L) + 1
+      messagesTotal("total") = messagesTotal.getOrElse("total", 0L) + packet.messages.length
+      
+      // Track messages by level
+      for (message <- packet.messages) {
+        val level = message.level
+        messagesByLevel(level) = messagesByLevel.getOrElse(level, 0L) + 1
+      }
+    }
+  }
+
+  /**
+   * Get a snapshot of current metrics in Prometheus text format
+   */
+  def metricsSnapshot(): String = {
+    synchronized {
+      val sb = new StringBuilder()
+      
+      // Packets total
+      sb.append("# HELP distributor_packets_total Total packets processed by the distributor\n")
+      sb.append("# TYPE distributor_packets_total counter\n")
+      sb.append(s"distributor_packets_total{app=\"distributor\"} ${packetsTotal.getOrElse(\"total\", 0L)}\n")
+      
+      // Messages total
+      sb.append("# HELP distributor_messages_total Total messages processed by the distributor\n")
+      sb.append("# TYPE distributor_messages_total counter\n")
+      sb.append(s"distributor_messages_total{app=\"distributor\"} ${messagesTotal.getOrElse(\"total\", 0L)}\n")
+      
+      // Messages by level
+      sb.append("# HELP distributor_messages_by_level_total Messages processed grouped by log level\n")
+      sb.append("# TYPE distributor_messages_by_level_total counter\n")
+      for ((level, count) <- messagesByLevel) {
+        sb.append(s"distributor_messages_by_level_total{app=\"distributor\",level=\"$level\"} $count\n")
+      }
+      
+      sb.toString()
+    }
+  }
+}
 package com.kaushal1011.common
 
 
