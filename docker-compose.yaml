@@ -89,23 +89,29 @@ services:
       - "8080:8080"
 
 
-  # prometheus:
-  #   image: prom/prometheus:latest
-  #   volumes:
-  #     - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-  #   ports: [ "9090:9090" ]
-  #   networks: [ monitoring ]
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports: [ "9090:9090" ]
+    networks: [ monitoring ]
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
 
-  # grafana:
-  #   image: grafana/grafana:latest
-  #   ports: ["3000:3000"]
-  #   networks: [monitoring]
-  #   depends_on: [prometheus]
-  #   # disable Docker logging driver
-  #   logging:
-  #     driver: "none"
-  #   # redirect all output into the bit-bucket
-  #   entrypoint: ["/bin/sh", "-c", "/run.sh > /dev/null 2>&1"]
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    networks: [monitoring]
+    depends_on: [prometheus]
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_USER=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    logging:
+      driver: "none"
 
   locust-master:
     image: locustio/locust:latest
