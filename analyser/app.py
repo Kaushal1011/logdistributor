@@ -10,7 +10,7 @@
 from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from prometheus_client import Counter, Gauge, make_asgi_app
+from prometheus_client import Counter, Gauge, Histogram, make_asgi_app
 
 
 # Data Model as required in the take home
@@ -53,13 +53,25 @@ MESSAGES = Counter(
     "analyser_messages_total",
     "Total messages processed by this analyser",
     labelnames=["app"],
+MESSAGES = Counter(
+    "analyser_messages_total",
+    "Total messages processed by this analyser",
+    labelnames=["app"],
+)
+
+MESSAGES_BY_LEVEL = Counter(
+    "analyser_messages_by_level_total",
+    "Total messages processed by this analyser grouped by log level",
+    labelnames=["app", "level"],
+)
+
+PROCESSING_LATENCY = Histogram(
+    "analyser_processing_latency_seconds",
+    "Time taken to process each packet in seconds",
+    labelnames=["app"],
 )
 
 ALIVE = Gauge(
-    "analyser_alive",
-    "1 if analyser is healthy, 0 otherwise",
-    labelnames=["app"],
-)
 
 
 PACKETS.labels(app=APP_LABEL)
@@ -68,10 +80,21 @@ ALIVE.labels(app=APP_LABEL).set(1)
 
 @app.post("/analyse")
 async def analyse(pkt: LogPacket):
+    import time
+    start_time = time.time()
     live_state["packets"] += 1
     live_state["messages"] += len(pkt.messages)
     PACKETS.labels(app=APP_LABEL).inc()
     MESSAGES.labels(app=APP_LABEL).inc(len(pkt.messages))
+    
+    # Track messages by level
+    for msg in pkt.messages:
+        MESSAGES_BY_LEVEL.labels(app=APP_LABEL, level=msg.level).inc()
+    
+    # Record processing latency
+    processing_time = time.time() - start_time
+    PROCESSING_LATENCY.labels(app=APP_LABEL).observe(processing_time)
+    
     return {"id": pkt.id}
 
 
