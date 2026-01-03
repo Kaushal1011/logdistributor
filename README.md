@@ -94,7 +94,7 @@ docker compose up --build --detach
 
 ## Tech stack
 
-- **Scala & Akka HTTP** – the `distributor` service exposes HTTP routes and uses Akka Typed actors for a weighted round‑robin distribution of packets to analysers.
+- **Scala & Akka HTTP** – the `distributor` service exposes HTTP routes and uses Akka Typed actors for a weighted round-robin distribution of packets to analysers.
 - **Python & FastAPI** – each `analyser` container provides an API to process log packets and exposes Prometheus metrics.
 - **React & TypeScript (Vite)** – the `frontend` is a simple web application served on port `5173`.
 - **Locust** – containers `locust-master` and `locust-worker` generate traffic against the distributor for benchmarking.
@@ -165,5 +165,5 @@ Interestingly, I observed that the throughput of the system increases when there
 /distributor     – Akka HTTP application distributing packets to analysers
 /frontend        – React + TypeScript web interface (Vite)
 /prometheus      – example Prometheus configuration (currently unused)
-/locustfile.py   – Locust load‑testing script
+/locustfile.py   – Locust load-testing script
 ```
