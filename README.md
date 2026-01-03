@@ -3,7 +3,7 @@
 This repository implements a log packet distributor using Akka HTTP and FastAPI. It simulates a distributed system where log packets are sent to multiple analysers for processing. The system is designed to demonstrate weighted round-robin distribution of packets, health monitoring, and basic load testing.
 
 ## Video Demos
-- [Cloning, Setup and Interacting with the Applcation](https://youtu.be/ibxmvrBD_Jw)
+- [Cloning, Setup and Interacting with the Application](https://youtu.be/ibxmvrBD_Jw)
 - [Extensive Testing of various scenarios](https://youtu.be/oY12ETy_tQI)
 - Technical Deep dive and walkthrough: Can be made available on request! 
 
@@ -41,7 +41,7 @@ The services will be available on the following ports:
 
 | Service       | URL / Description                  |
 |---------------|-----------------------------------|
-| Analyser 1‑6  | `http://localhost:8001` … `8006`   |
+| Analyser 1-6  | `http://localhost:8001` … `8006`   |
 | Distributor   | `http://localhost:8080`            |
 | Locust UI     | `http://localhost:8089`            |
 | Frontend      | `http://localhost:5173`            |
