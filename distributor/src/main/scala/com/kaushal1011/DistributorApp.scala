@@ -32,6 +32,15 @@ object DistributorApp {
   def main(args: Array[String]): Unit = {
     val rootBehavior = Behaviors.setup[Nothing] { context =>
 
+      // 🥚 Easter egg: Hidden startup message
+      println("""
+        |   ╔════════════════════════════════════════════════════════════╗
+        |   ║  🥚  Log Distributor Starting Up  🥚                      ║
+        |   ║  Spreading knowledge to the masses... one log at a time!   ║
+        |   ║  Psst: Try visiting http://localhost:8080/🐣               ║
+        |   ╚════════════════════════════════════════════════════════════╝
+      """.stripMargin)
+
       // Step 1: Spawn distributor workers
       val numWorkers = 100
 
