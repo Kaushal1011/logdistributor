@@ -42,6 +42,24 @@ class DistributorRoutes(mainActor: ActorRef[Command])(implicit val system: Actor
           complete(StatusCodes.OK -> "True")
         }
       },
+      // 🥚 EASTER EGG: Secret hidden endpoint for log distributor lovers
+      pathPrefix("🐣") {
+        get {
+          complete(StatusCodes.OK ->
+            """🥚 You found the Easter egg! 🥚
+              |
+              | Welcome to the secret log distributor Easter egg!
+              |
+              | Fun facts:
+              | • This distributor can handle ~5000 requests/sec
+              | • 100 workers are spawned at startup
+              | • Weighted round-robin keeps things fair
+              | • Even when analysers fail, the show goes on!
+              |
+              | Now get back to distributing those logs! 📦📋
+            """.stripMargin)
+        }
+      },
       pathPrefix("distributor") {
         concat(
           path("packet") {
