@@ -30,18 +30,25 @@ object DistributorWorker {
             Behaviors.same
           }
           else{
-            println(
-              s"Routing packet ${packet.id} (${packet.messages.size} msgs) → ${target.name}"
-            )
-            // send the packet to the target analyser
-            AnalyserUtils.sendPacketToAnalyser(
-              packet, target
-            )(ctx.executionContext)
-            
-            // atomically bump the global counter
-            GlobalState.recordTraffic(target.uuid, packet.messages.size)
+            try {
+              println(
+                s"Routing packet ${packet.id} (${packet.messages.size} msgs) → ${target.name}"
+              )
+              // send the packet to the target analyser
+              AnalyserUtils.sendPacketToAnalyser(
+                packet, target
+              )(ctx.executionContext)
 
-            Behaviors.same
+              // atomically bump the global counter
+              GlobalState.recordTraffic(target.uuid, packet.messages.size)
+
+              Behaviors.same
+            } catch {
+              case ex: Exception =>
+                ctx.log.error("Failed to send packet {}: {}", packet.id, ex.getMessage)
+                // Drop the packet if sending fails after retry
+                Behaviors.same
+            }
 
           }
         }

@@ -12,13 +12,27 @@ import scala.concurrent.ExecutionContext
 
 object AnalyserUtils {
 
-  /* ───────── shared client ───────── */
+  /* ───────── shared client with connection pooling ───────── */
   private val Timeout = Duration.ofMillis(500)
 
   private val client: HttpClient =
     HttpClient.newBuilder()
-      .version(HttpClient.Version.HTTP_1_1)
+      .version(HttpClient.Version.HTTP_2)
       .connectTimeout(Timeout)
+      .executor {
+        // Use virtual threads for better concurrency (Java 19+)
+        // or fallback to default executor if unavailable
+        try {
+          val threadClass = Class.forName("java.lang.Thread")
+          val ofVirtualMethod = threadClass.getMethod("ofVirtual")
+          val builder = ofVirtualMethod.invoke(null)
+          val builderClass = builder.getClass
+          val factoryMethod = builderClass.getMethod("factory")
+          factoryMethod.invoke(builder).asInstanceOf[java.util.concurrent.ThreadFactory]
+        } catch {
+          case _: Throwable => null // fallback to default
+        }
+      }
       .build()
 
   def checkHealthy(a: Analyser): Boolean = {
