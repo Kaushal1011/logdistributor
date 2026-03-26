@@ -1,92 +1,47 @@
 services:
-  analyser8001:
+  # Consolidated analyzer service - use replicas for horizontal scaling
+  analyser:
     build:
       context: ./analyser
     image: analyser:latest
     command: >
-      sh -c "uvicorn app:app --host 0.0.0.0 --port 8001"
+      sh -c "uvicorn app:app --host 0.0.0.0 --port 8000"
     environment:
-      - APP_PORT=8001
+      - APP_PORT=8000
     networks: [ monitoring ]
-    expose: [ "8001" ]
-    ports:
-      - "8001:8001"            
-  analyser8002:
-    build:
-      context: ./analyser
-    image: analyser:latest
-    command: >
-      sh -c "uvicorn app:app --host 0.0.0.0 --port 8002"
-    environment:
-      - APP_PORT=8002
-    networks: [ monitoring ]
-    expose: [ "8002" ]
-    ports:
-      - "8002:8002"           
-
-  analyser8003:
-    build:
-      context: ./analyser
-    image: analyser:latest
-    command: >
-      sh -c "uvicorn app:app --host 0.0.0.0 --port 8003"
-    environment:
-      - APP_PORT=8003
-    networks: [ monitoring ]
-    expose: [ "8003" ]
-    ports:
-      - "8003:8003"
-
-  analyser8004:
-    build:
-      context: ./analyser
-    image: analyser:latest
-    command: >
-      sh -c "uvicorn app:app --host 0.0.0.0 --port 8004"
-    environment:
-      - APP_PORT=8004
-    networks: [ monitoring ]
-    expose: [ "8004" ] 
-    ports:
-      - "8004:8004"
-
-  analyser8005:
-    build:
-      context: ./analyser
-    image: analyser:latest
-    command: >
-      sh -c "uvicorn app:app --host 0.0.0.0 --port 8005"
-    environment:
-      - APP_PORT=8005
-    networks: [ monitoring ]
-    expose: [ "8005" ] 
-    ports:
-      - "8005:8005"
-
-  analyser8006:
-    build:
-      context: ./analyser
-    image: analyser:latest
-    command: >
-      sh -c "uvicorn app:app --host 0.0.0.0 --port 8006"
-    environment:
-      - APP_PORT=8006
-    networks: [ monitoring ]
-    expose: [ "8006" ]    
-    ports:
-      - "8006:8006"
+    expose: [ "8000" ]
+    deploy:
+      replicas: 6  # Same 6 instances, but managed efficiently
+      resources:
+        limits:
+          cpus: '0.5'  # Limit CPU per instance
+          memory: 512M  # Limit memory per instance
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
   
   distributor:
     build: ./distributor
     volumes:
       - ./distributor:/usr/src/app
     environment:
-      - JAVA_OPTS=-Xms512m -Xmx1024m
+      - JAVA_OPTS=-Xms256m -Xmx512m  # Reduced heap - monitor and adjust
       - APP_PORT=8080
-    # Run your app on a different port, not exposed to the host directly
     networks: [ monitoring ]
     ports:
       - "8080:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
 
 
   # prometheus:
@@ -138,6 +93,13 @@ services:
     networks: [monitoring]
     deploy:
       replicas: 4
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
 
   frontend:
     build:
@@ -149,6 +111,14 @@ services:
       - /fe/node_modules
     ports:
       - "5173:5173"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
 
 networks:
   monitoring:
